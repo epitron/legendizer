@@ -1,0 +1,33 @@
+<title>Name Your People!</title>
+
+<html>
+<head>
+  <link rel='stylesheet' type='text/css' href='/static/outliner.css' />
+  <link rel='stylesheet' type='text/css' href='/static/common.css' />
+</head>
+
+<body>
+
+<div class="heading">upload a group photo</div>
+
+<table align=center width=100%>
+<tr>
+    <td>
+        <img class="button" src="/static/button_back.gif" onclick="document.location='$prev_page';">
+    </td>
+    <td align=center>
+		<form action="$next_page" method="post" name="uploadform" enctype="multipart/form-data">
+			Pick a photo to upload: <input type="file" name="uploadfile" /><br/>
+		</form>
+	</td>
+    <td align=right>
+        <img class="button" src="/static/button_continue.gif" onclick="document.uploadform.submit();">
+    </td>
+</tr>
+</table>
+
+
+
+
+</body>
+</html>

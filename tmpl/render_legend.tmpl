@@ -1,0 +1,138 @@
+<title>Name Your People!</title>
+
+<html>
+<head>
+  <link rel='stylesheet' type='text/css' href='/static/outliner.css' />
+  <link rel='stylesheet' type='text/css' href='/static/common.css' />
+  <script type="text/javascript" src="/static/wz_dragdrop.js"></script>
+</head>
+
+<body>
+
+<div class="heading">...and now, the legend!</div>
+
+<p>You can tweak the image settings here. Just play with the sliders, click <b>Re-render image</b> to see your
+changes, and when you're satisfied, right-click the image and save it to your hard drive, or print it out if that
+strikes your fancy.<br>(<b>Note:</b> Font size is relative to how much you scaled the image.)</p>
+
+<table align=center width=100%>
+<tr>
+	<td>
+		<img class="button" src="/static/button_back.gif" onclick="document.location='$prev_page';">
+	</td>
+	<td align=right>
+		<img class="button" src="/static/button_finish.gif" onclick="document.location='$next_page'">
+	</td>
+</tr>
+</table>
+
+<form name="resize_form" action="render_legend" method="post">
+<table border=0 style="margin-left: 15px;">
+<tr>
+	<td align=left width=150>
+			<label>
+				<span class="inputlabel">
+					scale image:
+					<input type="text" name="display" value="${int(resize*100)}%" size=4>
+				</span>
+			</label>
+			<br>
+			<img name="slidertrack" src="/static/slidertrack.gif" width="94" height="35" alt="Resize" title="Resize">
+			<img name="sliderthumb" src="/static/bubble.gif" width="34" height="35" alt="Font size" title="Font size">
+			<input type="hidden" name="resize" value="${resize}">
+	</td>
+	<td align=left width=140>
+			<label class="inputlabel">
+				font size:
+				<input type="text" name="fontsize" value="${fontsize}" size=2>
+			</label>
+			<br>
+			<img name="slidertrack2" src="/static/slidertrack.gif" width="94" height="35" alt="Font size" title="Font size">
+			<img name="sliderthumb2" src="/static/bubble.gif" width="34" height="35" alt="Font size" title="Font size">
+	</td>
+	<td align="left" width="220">
+			<span id="testfont" style="font-family: Arial, Helvetica, sans-serif; font-size: ${fontsize}px;">Font sample</span>
+	</td>
+</tr>
+<tr>
+	<td colspan=3>
+		<table>
+			<tr>
+				<td>
+					<input type="submit" value="Re-render image">
+					</form>
+				</td>
+				<td>
+					<form action="render_legend" method="post">
+					<input type="submit" value="Reset to defaults">
+					</form>
+				</td>
+			</tr>
+		</table>
+	</td>
+</tr>
+</table>
+
+<img align="left" name="photo" src="$imglink" width=${width} height=${height}>
+
+
+<script type="text/javascript">
+<!--
+SET_DHTML("sliderthumb"+MAXOFFLEFT+45+MAXOFFRIGHT+45+HORIZONTAL,"slidertrack"+NO_DRAG,
+		  "photo"+NO_DRAG,
+		  "sliderthumb2"+MAXOFFLEFT+45+MAXOFFRIGHT+45+HORIZONTAL,"slidertrack2"+NO_DRAG);
+
+var photo = dd.elements.photo;
+orig_w = photo.w;
+orig_h = photo.h;
+//var photoratio = photo_h/photo_w;
+var testfont = document.getElementById('testfont');
+
+var sliderthumb = dd.elements.sliderthumb;
+var slidertrack = dd.elements.slidertrack;
+sliderthumb.setZ(dd.elements.slidertrack.z+1);
+slidertrack.addChild("sliderthumb");
+slidertrack.min = 0;
+slidertrack.max = 200;
+sliderthumb.defx = slidertrack.x+(47-17);
+sliderthumb.initx = (parseFloat(document.resize_form.resize.value)/2.0 * 90.0) + sliderthumb.defx - 45;
+
+sliderthumb.moveTo(sliderthumb.initx, slidertrack.y);
+
+//var default_scale = parseFloat(document.resize_form.resize.value);
+//var sliderthumb_x = (default_scale*90.0)/2 + sliderthumb.defx - 45;
+//sliderthumb.moveTo(sliderthumb_x, slidertrack.y);
+
+
+var sliderthumb2 = dd.elements.sliderthumb2;
+var slidertrack2 = dd.elements.slidertrack2;
+sliderthumb2.setZ(dd.elements.slidertrack2.z+1);
+slidertrack2.addChild("sliderthumb2");
+sliderthumb2.defx = slidertrack2.x+(47-17);
+sliderthumb2.initx = (parseInt(document.resize_form.fontsize.value) / 16.0 / 2.0 * 90.0) + sliderthumb2.defx - 45;
+
+sliderthumb2.moveTo(sliderthumb2.initx, slidertrack2.y);
+
+function my_DragFunc()
+{
+    if (dd.obj.name.indexOf('sliderthumb') >= 0)
+    {
+        //var new_width = (parseInt((sliderthumb.x-sliderthumb.defx+45)*(photo_w*2)/90));
+        var scale = (sliderthumb.x-sliderthumb.defx+45)*2/90.0;
+        photo.resizeTo(orig_w * scale / ${resize}, orig_h * scale / ${resize});
+        document.resize_form.display.value = parseInt(scale * 100) + "%";
+        document.resize_form.resize.value = scale;
+    }
+    if (dd.obj.name.indexOf('sliderthumb2') >= 0)
+    {
+        var fontsize = parseInt((sliderthumb2.x-sliderthumb2.defx+45)*2/90.0 * 16);
+        testfont.style.fontSize = fontsize + "px";
+        document.resize_form.fontsize.value = fontsize;
+    }
+};
+-->
+</script>
+
+
+</body>
+</html>

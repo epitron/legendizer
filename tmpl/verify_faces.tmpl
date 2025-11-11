@@ -1,0 +1,209 @@
+<title>Outline Your Faces!</title>
+
+<html>
+<head>
+  <link rel='stylesheet' type='text/css' href='/static/outliner.css' />
+  <link rel='stylesheet' type='text/css' href='/static/common.css' />
+  <script type="text/javascript" src="/static/wz_dragdrop.js"></script>
+</head>
+
+<body onload="initialize_after_loading_page();">
+
+<div class="heading">Select faces!</div>
+
+<p>Drag the boxes around if they're not in the right spots. To resize a box, hold shift
+and drag it. To delete a box, press the little X. To make a new box, press the NEW REGION
+button. (<b>Note:</b> Doesn't work on IE. Use <a href="http://www.mozilla.org/products/firefox/">Firefox!</a> =D)</p>
+
+<!-- BUTTON BAR -->
+<table width='100%' align=center>
+    <tr>
+        <td><img class="button" src="/static/button_back.gif" onclick="document.location='$prev_page'"></td>
+        <td align=center><img class="button" src="/static/button_add.gif" onclick="NewRegion();"></td>
+        <td align=center><img class="button" src="/static/button_reset.gif" onclick="ResetRegions();"></td>
+        <td align=center><img class="button" src="/static/button_redetect.gif" onclick="document.location='redetect_faces'"></td>
+        <td align=right><img class="button" src="/static/button_continue.gif" onclick="SubmitRegions();"></td>
+    </tr>
+</table>
+<!-- /BUTTON BAR -->
+
+<!-- Photo -->
+<center>
+<div id='photo' class='photo_container' style="width: ${width}px; height: ${height}px; background-image: url('${photo_url}');"></div>
+</center>
+
+
+<!-- Invisible region template -->
+<div id='generic_region' class='outline' style='position:absolute; top: 10px; left: 200px; width: 40px; height: 80px; display: none;'>
+	<img class='close_button' name='close_button' src='/static/button_close.gif' onclick='RemoveRegion(this.parentNode.id);'>
+</div>
+
+<!-- Invisible Submission Form -->
+<form name="regionform" action="$next_page" method="post">
+    <input type="hidden" name="regions">
+</form>
+
+
+<!-- LOGIC -->
+
+<script type="text/javascript">
+<!--
+    SET_DHTML(CURSOR_MOVE, RESIZABLE, SCROLL, 'generic_region', 'bluelyr');
+
+    var closebutton_height = 0;
+    var regioncounter = 0;
+    var photo = document.getElementById('photo');
+    var generic_region = document.getElementById('generic_region');
+    var photox;
+    var photoy;
+
+ 	function initialize_after_loading_page()
+	{
+	  photox = findPosX(photo);
+	  photoy = findPosY(photo);
+	  InitRegions();
+	};
+
+    function findPosX(obj)
+    {
+        var curleft = 0;
+        if (obj.offsetParent)
+        {
+            while (obj.offsetParent)
+            {
+                curleft += obj.offsetLeft
+                obj = obj.offsetParent;
+            }
+        }
+        else if (obj.x)
+            curleft += obj.x;
+        return curleft;
+    };
+
+    function findPosY(obj)
+    {
+        var curtop = 0;
+        if (obj.offsetParent)
+        {
+            while (obj.offsetParent)
+            {
+                curtop += obj.offsetTop
+                obj = obj.offsetParent;
+            }
+        }
+        else if (obj.y)
+            curtop += obj.y;
+        return curtop;
+    };
+
+    function AddRegion(x, y, w, h, name)
+    {
+        if (name == null)
+            var name = '';
+
+        regioncounter += 1;
+        newname = 'region'+regioncounter;
+
+        var newregion = generic_region.cloneNode(true);
+        newregion.id = newname;
+        /*
+        newregion.style.top = (findPosY(photo) + y - closebutton_height) + 'px';
+        newregion.style.left = (findPosX(photo) + x) + 'px';
+        */
+        newregion.style.top = (photoy + y - closebutton_height) + 'px';
+        newregion.style.left = (photox + x) + 'px';
+
+        newregion.style.width = w + 'px';
+        newregion.style.height = h + 'px';
+        newregion.style.display = 'block';
+        newregion.added = 'true';
+        newregion.personname = name;
+
+        photo.appendChild(newregion);
+        ADD_DHTML(newname+RESIZABLE);
+    };
+
+    function randint( min, max ) {
+            return Math.floor( ( max - min + 1 ) * Math.random() + min );
+    };
+
+    function RandomRegion()
+    {
+        AddRegion(randint(1, 700), randint(1,450), 40, 40);
+    };
+
+    function NewRegion()
+    {
+        AddRegion(randint(90, 230), randint(-80,-20), 40, 40);
+    };
+
+    function RemoveRegion(id)
+    {
+        region = document.getElementById(id);
+        photo.removeChild(region);
+    };
+
+    function ClearRegions()
+    {
+        var node;
+        for (var i = 0; i < photo.childNodes.length; i++)
+        {
+            node = photo.childNodes[i];
+            if (node.id)
+            {
+                if (node.id.substring(0,6) == "region")
+                {
+                    RemoveRegion(node.id);
+                    i--;
+                }
+            }
+        }
+        regioncounter = 0;
+    };
+
+    function ResetRegions()
+    {
+        ClearRegions();
+        InitRegions();
+    };
+
+    function SubmitRegions()
+    {
+        var node;
+        var s = '';
+        var dx = -photox;
+        var dy = -photoy + closebutton_height;
+
+        for (var i = 0; i < photo.childNodes.length; i++)
+        {
+            node = photo.childNodes[i];
+            if (node.id)
+            {
+                if (node.id.substring(0,6) == "region")
+                {
+
+                    s = s
+                        + node.personname + '\n'
+                        + (parseInt(node.style.left) + dx) + ' '
+                        + (parseInt(node.style.top) + dy) + ' '
+                        + parseInt(node.style.width) + ' '
+                        + parseInt(node.style.height) + '\n';
+                }
+            }
+        }
+        document.regionform.regions.value = s;
+        document.regionform.submit();
+    };
+
+    function InitRegions()
+    {
+      <py-open code="for region in regions:"/>
+        ${region.js_AddRegion_string()}
+      <py-close/>
+    };
+
+//-->
+</script>
+
+</body>
+</html>

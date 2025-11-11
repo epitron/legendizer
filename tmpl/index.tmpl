@@ -1,0 +1,55 @@
+<title>Group Photo Legendifizer!</title>
+
+<py-line code="import os" />
+
+<html>
+<head>
+  <link rel='stylesheet' type='text/css' href='/static/outliner.css' />
+  <link rel='stylesheet' type='text/css' href='/static/common.css' />
+</head>
+
+<body>
+	<div id="header1">
+		<h1>Group Photo Legendizer!</h1>
+	</div>
+
+	<div id="content1">
+		<div id="content2">
+			<div id="colFull1">
+
+				<div id="colThird1">
+					<div class="infoBox1">
+						<h3>What is this?</h3>
+
+						<p>
+							This site lets you create fancy legends for group photos quickly and eaisly!
+							For an overly detailed explanation of how it works,
+							check out my <a href="/static/researchpaper/index.html">research paper</a>.
+						</p>
+
+						<h4>To start creating a new legend, <a href="upload_new_photo">click here</a> to upload a photo...</h4>
+
+					</div>
+				</div>
+
+				<div id="colTwoThirds">
+					 <div id="block1">
+						<div class="intro">Previously processed photos:</div>
+							<ul>
+							<py-open code="for photo in photos:" />
+									<py-line code="photofile = os.path.split(photo)[1]" />
+									<a href="analyze_photo_info?photo=${photofile}">$photofile</a><br>
+							<py-close />
+							</ul>
+
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+
+</body>
+</html>

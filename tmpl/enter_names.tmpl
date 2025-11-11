@@ -1,0 +1,57 @@
+<title>Name Your People!</title>
+
+<html>
+<head>
+  <link rel='stylesheet' type='text/css' href='/static/outliner.css' />
+  <link rel='stylesheet' type='text/css' href='/static/common.css' />
+</head>
+
+<body>
+
+<div class="heading">Name those people...</div>
+
+<table width=100% align=center>
+<tr>
+    <td>
+        <img class="button" src="/static/button_back.gif" onclick="document.location='$prev_page';">
+    </td>
+    <td align=right>
+        <img class="button" src="/static/button_continue.gif" onclick="document.namesform.submit();">
+    </td>
+</tr>
+</table>
+
+
+<form name="namesform" action="$next_page" method="post">
+
+<py-line code="from Global import escape_string; count = 0" />
+
+<table width=100%>
+<tr>
+    <td valign=top>
+        <table>
+        <py-open code="for num, region in enumerate(leftcolumn):" />
+            <tr>
+                <td align=right><img src="${slicedirurl}/${region.slice_filename()}"></td>
+                <td>${num+1}. <input name="${num}" type="text" value="${escape_string(region.name)}"></td>
+            </tr>
+        <py-close />
+		</table>
+	</td>
+	<td valign=top>
+		<table>
+        <py-open code="for num, region in zip(range(len(leftcolumn),len(leftcolumn)+len(rightcolumn)),rightcolumn):" />
+            <tr>
+                <td align=right><img src="${slicedirurl}/${region.slice_filename()}"></td>
+                <td>${num+1}. <input name="${num}" type="text" value="${escape_string(region.name)}"></td>
+            </tr>
+        <py-close />
+		</table>
+    </td>
+</tr>
+</table>
+
+</form>
+
+</body>
+</html>
